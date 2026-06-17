@@ -750,3 +750,139 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
+
+/* Hidden by default on desktop */
+.mobile-nav-bar {
+  display: none;
+}
+
+/* Mobile Optimizations (<= 768px) */
+@media (max-width: 768px) {
+  /* Main Container changes to 1 column and fills the screen height minus headers/footers */
+  .main-container {
+    grid-template-columns: 1fr !important;
+    height: calc(100vh - 120px) !important;
+    padding: 12px !important;
+    gap: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Show/Hide logic for tab contents */
+  .mobile-tab-content {
+    height: 100%;
+    width: 100%;
+  }
+
+  .mobile-tab-content.hide-mobile {
+    display: none !important;
+  }
+
+  .mobile-tab-content.show-mobile {
+    display: flex !important;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Adjust panel dimensions on mobile */
+  .player-aside, .story-screen-panel, .tracklist-sidebar {
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 12px !important;
+  }
+
+  /* Make vinyl cover art smaller so controls fit on mobile screens */
+  .album-cover-box {
+    padding: 15px !important;
+    min-height: 180px !important;
+  }
+
+  .cover-wrapper {
+    width: 130px !important;
+    height: 130px !important;
+  }
+
+  .disc-art-node {
+    font-size: 48px !important;
+  }
+
+  /* Sticky bottom navigation bar visible only on mobile */
+  .mobile-nav-bar {
+    display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: rgba(7, 6, 15, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+    z-index: 100;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 16px 20px; /* Safe area padding */
+  }
+
+  .nav-item {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    padding: 4px 0;
+  }
+
+  .nav-item.active {
+    color: var(--accent-color);
+    text-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .nav-item svg {
+    transition: transform 0.2s ease;
+  }
+
+  .nav-item.active svg {
+    transform: scale(1.1);
+    stroke: var(--accent-color);
+  }
+
+  /* Padding adjustments to avoid footer occlusion by bottom nav bar */
+  .app-brand-footer {
+    padding-bottom: 80px !important;
+  }
+
+  /* Lyrics and Scroller sizing on mobile */
+  .lyrics-view-box {
+    padding-right: 5px;
+  }
+  
+  .lyric-line-item {
+    font-size: 14px !important;
+  }
+  
+  .lyric-line-item.active {
+    font-size: 18px !important;
+  }
+
+  .narration-text-content {
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+  }
+  
+  /* Additional layout spacing tweaks */
+  .mode-toggle-section {
+    margin-bottom: 12px !important;
+  }
+  
+  .player-controls-panel {
+    padding: 12px 15px !important;
+  }
+}

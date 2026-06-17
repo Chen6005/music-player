@@ -11,6 +11,9 @@
   let currentAudioMode = 'narration';
   let currentTime = 0;
   let duration = 0;
+  
+  // Mobile Tab state ('player', 'lyrics', 'list')
+  let activeTab = 'player';
 
   // Reactively compute active track and its phase
   $: activeTrack = tracks.find(t => t.id === activeTrackId);
@@ -85,73 +88,102 @@
   <!-- Main interactive interface -->
   <main class="main-container">
     <!-- Left column: Cover and controls -->
-    <Player 
-      {activeTrack}
-      {isPlaying}
-      {isStoryMode}
-      bind:currentAudioMode
-      bind:currentTime
-      bind:duration
-      on:playstate={handlePlayState}
-      on:modestate={handleModeState}
-      on:timeupdate={handleTimeUpdate}
-      on:trackended={handleTrackEnded}
-      on:prev={handlePrev}
-      on:next={handleNext}
-      on:skipnarration={skipNarration}
-    />
+    <div class="mobile-tab-content player-tab-col {activeTab === 'player' ? 'show-mobile' : 'hide-mobile'}">
+      <Player 
+        {activeTrack}
+        {isPlaying}
+        {isStoryMode}
+        bind:currentAudioMode
+        bind:currentTime
+        bind:duration
+        on:playstate={handlePlayState}
+        on:modestate={handleModeState}
+        on:timeupdate={handleTimeUpdate}
+        on:trackended={handleTrackEnded}
+        on:prev={handlePrev}
+        on:next={handleNext}
+        on:skipnarration={skipNarration}
+      />
+    </div>
 
     <!-- Middle column: Narration overlay / Scrolling Lyrics -->
-    <section class="story-screen-panel glass-panel">
-      <div class="screen-header">
-        <span class="album-concept-badge">
-          {#if activePhase}
-            {activePhase.name.split('：')[0]} · 第 {activeTrackId} 章
-          {:else}
-            概念叙事
-          {/if}
-        </span>
-        <div class="status-indicator">
-          {#if isPlaying}
-            <div class="status-light-pulse"></div>
-            <span>{currentAudioMode === 'narration' ? '旁白过渡中...' : '音乐播放中...'}</span>
-          {:else}
-            <span>已暂停</span>
-          {/if}
-        </div>
-      </div>
-
-      <div class="screen-content-area">
-        <!-- Story Narration Transition Screen -->
-        {#if isStoryMode && currentAudioMode === 'narration'}
-          <div class="narration-overlay-box">
-            <span class="narration-badge">过渡旁白 (Voiceover)</span>
-            <p class="narration-text-content">
-              {activeTrack ? activeTrack.narration : ''}
-            </p>
-            <div class="narration-footer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
-              </svg>
-              <span>由 Minimax 声音模型合成录制</span>
-            </div>
+    <div class="mobile-tab-content story-tab-col {activeTab === 'lyrics' ? 'show-mobile' : 'hide-mobile'}">
+      <section class="story-screen-panel glass-panel">
+        <div class="screen-header">
+          <span class="album-concept-badge">
+            {#if activePhase}
+              {activePhase.name.split('：')[0]} · 第 {activeTrackId} 章
+            {:else}
+              概念叙事
+            {/if}
+          </span>
+          <div class="status-indicator">
+            {#if isPlaying}
+              <div class="status-light-pulse"></div>
+              <span>{currentAudioMode === 'narration' ? '旁白过渡中...' : '音乐播放中...'}</span>
+            {:else}
+              <span>已暂停</span>
+            {/if}
           </div>
-        {/if}
+        </div>
 
-        <!-- Song Lyrics & Suno metadata screen -->
-        <Lyrics {activeTrack} {currentTime} />
-      </div>
-    </section>
+        <div class="screen-content-area">
+          <!-- Story Narration Transition Screen -->
+          {#if isStoryMode && currentAudioMode === 'narration'}
+            <div class="narration-overlay-box">
+              <span class="narration-badge">过渡旁白 (Voiceover)</span>
+              <p class="narration-text-content">
+                {activeTrack ? activeTrack.narration : ''}
+              </p>
+              <div class="narration-footer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>由 Minimax 声音模型合成录制</span>
+              </div>
+            </div>
+          {/if}
+
+          <!-- Song Lyrics & Suno metadata screen -->
+          <Lyrics {activeTrack} {currentTime} />
+        </div>
+      </section>
+    </div>
 
     <!-- Right column: Tracklist -->
-    <TrackList 
-      {tracks}
-      {phases}
-      activeTrackId={activeTrackId}
-      {isPlaying}
-      on:select={handleTrackSelect}
-    />
+    <div class="mobile-tab-content list-tab-col {activeTab === 'list' ? 'show-mobile' : 'hide-mobile'}">
+      <TrackList 
+        {tracks}
+        {phases}
+        activeTrackId={activeTrackId}
+        {isPlaying}
+        on:select={handleTrackSelect}
+      />
+    </div>
   </main>
+
+  <!-- Mobile Bottom Tab Navigation -->
+  <nav class="mobile-nav-bar glass-panel">
+    <button type="button" class="nav-item {activeTab === 'player' ? 'active' : ''}" on:click={() => activeTab = 'player'}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+      </svg>
+      <span>電台</span>
+    </button>
+    <button type="button" class="nav-item {activeTab === 'lyrics' ? 'active' : ''}" on:click={() => activeTab = 'lyrics'}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+      </svg>
+      <span>歌詞</span>
+    </button>
+    <button type="button" class="nav-item {activeTab === 'list' ? 'active' : ''}" on:click={() => activeTab = 'list'}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span>章節</span>
+    </button>
+  </nav>
 
   <!-- Global Footer -->
   <footer class="app-brand-footer">
