@@ -246,8 +246,8 @@
   <!-- Cover Box -->
   <div class="album-cover-box">
     <div class="cover-wrapper {isPlaying ? 'playing' : ''}">
-      <div class="cover-inner-disc">
-        <span class="disc-art-node">
+      <div class="cover-inner-disc" style="background-image: url('/album_cover.png'); background-size: cover; background-position: center;">
+        <span class="disc-art-node" style="color: rgba(255,255,255,0.7); text-shadow: 0 0 10px rgba(0,0,0,0.8); z-index: 5;">
           {activeTrack ? activeTrack.id : '0'}
         </span>
         <div class="center-hole"></div>
